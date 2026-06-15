@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maldives Island Finder · 몰디브 섬 선택 도우미</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Raleway:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* =============== VARIABLES =============== */
+:root{
+  --hue: 190;
+  --first-color: hsl(var(--hue), 64%, 30%);
+  --first-color-alt: hsl(var(--hue), 64%, 20%);
+  --title-color: hsl(var(--hue), 64%, 16%);
+  --text-color: hsl(var(--hue), 22%, 38%);
+  --text-light: hsl(var(--hue), 10%, 58%);
+  --body-color: hsl(var(--hue), 100%, 99%);
+  --container-color: #fff;
+  --input-color: hsl(var(--hue), 24%, 96%);
+  --border-color: hsl(var(--hue), 20%, 90%);
+  --accent: hsl(204, 80%, 48%);
+  --accent-2: hsl(212, 80%, 38%);
+  --coral: hsl(8, 78%, 63%);
+  --shadow: 0 8px 28px -10px hsla(var(--hue),50%,20%,.28);
+  --title-font: 'Raleway', sans-serif;
+  --body-font: 'Open Sans', sans-serif;
+  --header-h: 4rem;
+}
+body.dark{
+  --first-color: hsl(var(--hue), 55%, 52%);
+  --title-color: hsl(var(--hue), 24%, 94%);
+  --text-color: hsl(var(--hue), 12%, 76%);
+  --text-light: hsl(var(--hue), 10%, 60%);
+  --body-color: hsl(var(--hue), 28%, 11%);
+  --container-color: hsl(var(--hue), 26%, 15%);
+  --input-color: hsl(var(--hue), 24%, 18%);
+  --border-color: hsl(var(--hue), 20%, 24%);
+  --shadow: 0 8px 28px -12px hsla(0,0%,0%,.55);
+}
+
+/* =============== BASE =============== */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body-font);background:var(--body-color);color:var(--text-color);line-height:1.6;transition:background .35s,color .35s}
+h1,h2,h3{font-family:var(--title-font);color:var(--title-color);line-height:1.2;font-weight:700}
+img{display:block;max-width:100%}
+a{text-decoration:none;color:inherit}
+.container{max-width:1120px;margin-inline:auto;padding-inline:1.25rem}
+.section{padding-block:4.5rem}
+.section__title{font-size:2rem;text-align:center;font-weight:800;letter-spacing:-.5px}
+.section__sub{text-align:center;color:var(--text-light);max-width:540px;margin:.6rem auto 0;font-size:.95rem}
+
+/* =============== HEADER =============== */
+.header{position:fixed;top:0;left:0;width:100%;height:var(--header-h);z-index:100;display:flex;align-items:center;transition:background .3s,box-shadow .3s}
+.header.scrolled{background:var(--container-color);box-shadow:var(--shadow)}
+.nav{width:100%;max-width:1120px;margin-inline:auto;padding-inline:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.nav__logo{font-family:var(--title-font);font-weight:800;font-size:1.15rem;color:#fff;display:flex;align-items:center;gap:.4rem}
+.header.scrolled .nav__logo,.header.scrolled .nav__link{color:var(--title-color)}
+.nav__logo span{color:var(--accent)}
+.nav__menu{display:flex;align-items:center;gap:1.8rem}
+.nav__link{color:#fff;font-size:.9rem;font-weight:600;transition:color .25s}
+.nav__link:hover{color:var(--accent)}
+.nav__toggle,.nav__close{display:none;font-size:1.5rem;cursor:pointer;color:#fff;background:none;border:0}
+.header.scrolled .nav__toggle{color:var(--title-color)}
+.theme-btn{background:none;border:0;cursor:pointer;display:grid;place-items:center;padding:.2rem;line-height:0}
+.theme-btn svg{display:block}
+.header.scrolled .theme-btn{color:var(--title-color)}
+
+/* =============== HERO =============== */
+.hero{min-height:100vh;display:flex;align-items:center;position:relative;color:#fff;
+  background-color:hsl(208,55%,12%);background-position:center;background-size:cover;background-attachment:fixed;
+  background-image:linear-gradient(180deg,hsla(210,55%,12%,.42) 0%,hsla(208,62%,7%,.86) 100%)}
+.hero__data{max-width:640px}
+.hero__tag{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;background:hsla(0,0%,100%,.15);border:1px solid hsla(0,0%,100%,.3);padding:.4rem .9rem;border-radius:2rem;backdrop-filter:blur(4px)}
+.hero__title{color:#fff;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:800;margin:1.2rem 0;letter-spacing:-1px}
+.hero__title b{background:linear-gradient(90deg,hsl(186,72%,68%),hsl(204,84%,60%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+.hero__desc{font-size:1.05rem;color:hsla(0,0%,100%,.9);max-width:520px}
+.hero__btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:2rem;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-weight:700;padding:.9rem 1.9rem;border-radius:2rem;transition:transform .25s,box-shadow .25s;border:0;cursor:pointer;font-size:1rem;box-shadow:0 10px 26px -12px hsla(210,80%,30%,.7)}
+.hero__btn:hover{transform:translateY(-3px);box-shadow:0 16px 30px -10px hsla(210,80%,32%,.7)}
+.hero__stats{display:flex;gap:2.2rem;margin-top:2.8rem;flex-wrap:wrap}
+.hero__stat b{display:block;font-family:var(--title-font);font-size:1.8rem;color:#fff;font-weight:800}
+.hero__stat span{font-size:.82rem;color:hsla(0,0%,100%,.8)}
+
+/* =============== FINDER / FILTERS =============== */
+.filters{background:var(--container-color);border:1px solid var(--border-color);border-radius:1.1rem;box-shadow:var(--shadow);padding:1.4rem;margin-top:2.5rem;display:grid;grid-template-columns:1.4fr repeat(5,1fr) auto;gap:.9rem;align-items:end}
+.field{display:flex;flex-direction:column;gap:.35rem;min-width:0}
+.field label{font-size:.72rem;font-weight:700;color:var(--text-light);text-transform:uppercase;letter-spacing:.5px}
+.field select,.field input{width:100%;padding:.6rem .7rem;border:1px solid var(--border-color);border-radius:.6rem;background:var(--input-color);color:var(--title-color);font-family:var(--body-font);font-size:.9rem;outline:none;transition:border-color .2s}
+.field select:focus,.field input:focus{border-color:var(--first-color)}
+.reset-btn{padding:.62rem 1rem;border:1px solid var(--border-color);background:transparent;color:var(--text-color);border-radius:.6rem;cursor:pointer;font-family:var(--body-font);font-size:.85rem;font-weight:600;white-space:nowrap;transition:.2s}
+.reset-btn:hover{border-color:var(--coral);color:var(--coral)}
+.result-bar{display:flex;justify-content:space-between;align-items:center;margin:2rem 0 1.2rem;flex-wrap:wrap;gap:.6rem}
+.result-count{font-size:.95rem;color:var(--text-color)}
+.result-count b{color:var(--first-color);font-size:1.3rem;font-family:var(--title-font)}
+
+/* =============== CARDS =============== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:1.6rem}
+.card{background:var(--container-color);border:1px solid var(--border-color);border-radius:1rem;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;cursor:pointer}
+.card:hover{transform:translateY(-7px);box-shadow:0 18px 38px -14px hsla(var(--hue),50%,20%,.4)}
+.card__img{position:relative;height:200px;overflow:hidden;background:linear-gradient(135deg,hsl(190,70%,55%),hsl(200,75%,40%))}
+.card__img img{width:100%;height:100%;object-fit:cover;transition:transform .55s ease}
+.card:hover .card__img img{transform:scale(1.09)}
+.card__img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,hsla(var(--hue),60%,10%,.55))}
+.badge-star{position:absolute;top:.7rem;left:.7rem;z-index:2;background:hsla(0,0%,100%,.92);color:var(--first-color);font-weight:800;font-size:.8rem;padding:.25rem .6rem;border-radius:2rem;display:flex;align-items:center;gap:.2rem;font-family:var(--title-font)}
+.badge-price{position:absolute;bottom:.7rem;left:.7rem;z-index:2;color:#fff;font-weight:700;font-size:.82rem;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.badge-price small{font-weight:400;opacity:.85}
+.badge-snorkel{position:absolute;top:.7rem;right:.7rem;z-index:2;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.85rem;color:#fff;font-family:var(--title-font)}
+.snk-A{background:hsl(168,62%,40%)}.snk-B{background:hsl(204,72%,48%)}.snk-C{background:hsl(210,12%,55%)}
+.card__body{padding:1.1rem 1.15rem 1.2rem;display:flex;flex-direction:column;gap:.55rem;flex:1}
+.card__name{font-size:1.12rem;font-weight:700}
+.card__atoll{font-size:.8rem;color:var(--text-light);margin-top:-.35rem;display:flex;align-items:center;gap:.3rem}
+.card__desc{font-size:.85rem;color:var(--text-color);flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.tag{font-size:.7rem;font-weight:600;padding:.22rem .55rem;border-radius:2rem;background:hsla(var(--hue),60%,45%,.12);color:var(--first-color)}
+body.dark .tag{background:hsla(var(--hue),55%,55%,.18)}
+.card__more{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border-color);padding-top:.6rem;font-size:.78rem;color:var(--text-color)}
+.card__more .detail{color:var(--first-color);font-weight:700}
+.no-result{text-align:center;padding:3.5rem 1rem;color:var(--text-light);display:none}
+.no-result.show{display:block}
+.no-result .emoji{font-size:2.5rem;display:block;margin-bottom:.6rem}
+
+/* =============== MODAL =============== */
+.modal{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;
+  background:hsla(var(--hue),50%,8%,.6);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s}
+.modal.open{opacity:1;pointer-events:auto}
+.modal__box{background:var(--container-color);width:100%;max-width:640px;max-height:90vh;overflow-y:auto;border-radius:1.1rem;
+  box-shadow:0 30px 70px -20px rgba(0,0,0,.5);transform:translateY(20px) scale(.98);transition:transform .35s}
+.modal.open .modal__box{transform:none}
+.modal__img{position:relative;height:260px}
+.modal__img img{width:100%;height:100%;object-fit:cover}
+.modal__img::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,hsla(var(--hue),60%,8%,.8))}
+.modal__close{position:absolute;top:.8rem;right:.8rem;z-index:3;width:2.2rem;height:2.2rem;border:0;border-radius:50%;cursor:pointer;
+  background:hsla(0,0%,100%,.9);color:#222;font-size:1.1rem;display:grid;place-items:center}
+.modal__titlewrap{position:absolute;bottom:1rem;left:1.3rem;right:1.3rem;z-index:2;color:#fff}
+.modal__name{color:#fff;font-size:1.6rem;font-weight:800}
+.modal__atoll{font-size:.85rem;color:hsla(0,0%,100%,.9)}
+.modal__body{padding:1.4rem 1.5rem 1.7rem}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-bottom:1.2rem}
+.fact{background:var(--input-color);border-radius:.7rem;padding:.7rem .4rem;text-align:center}
+.fact .k{font-size:.68rem;color:var(--text-light);display:block;margin-bottom:.15rem}
+.fact .v{font-size:.85rem;font-weight:700;color:var(--title-color);font-family:var(--title-font)}
+.modal__lead{font-size:.95rem;color:var(--text-color);margin-bottom:1.1rem}
+.modal h4{font-size:.82rem;text-transform:uppercase;letter-spacing:.5px;color:var(--first-color);margin:1.1rem 0 .5rem}
+.hl-list{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.hl-list li{font-size:.88rem;color:var(--text-color);display:flex;gap:.5rem;align-items:flex-start}
+.bestfor{background:hsla(var(--hue),60%,45%,.1);border-radius:.7rem;padding:.8rem 1rem;font-size:.88rem;color:var(--title-color)}
+body.dark .bestfor{background:hsla(var(--hue),55%,55%,.16)}
+.modal__tags{margin-top:1.1rem}
+
+/* =============== GUIDE =============== */
+.guide{background:var(--input-color)}
+.guide__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.4rem;margin-top:2.5rem}
+.guide__card{background:var(--container-color);border:1px solid var(--border-color);border-radius:1rem;padding:1.6rem;box-shadow:var(--shadow)}
+.guide__card .ico{font-size:1.8rem;margin-bottom:.6rem}
+.guide__card h3{font-size:1.05rem;margin-bottom:.5rem}
+.guide__card p{font-size:.85rem}
+.guide__card ul{list-style:none;font-size:.82rem;margin-top:.6rem;display:flex;flex-direction:column;gap:.3rem}
+.guide__card li b{color:var(--first-color)}
+
+/* =============== FOOTER =============== */
+.footer{background:var(--first-color-alt);color:hsla(0,0%,100%,.85);padding-block:3rem 2rem}
+.footer h3{color:#fff;margin-bottom:.5rem}
+.footer p{font-size:.85rem;max-width:560px}
+.footer__note{font-size:.75rem;color:hsla(0,0%,100%,.55);margin-top:1.4rem;border-top:1px solid hsla(0,0%,100%,.15);padding-top:1.2rem}
+.footer__note a{color:hsla(0,0%,100%,.8);text-decoration:underline}
+
+/* =============== REVEAL / SCROLLUP =============== */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease}
+.reveal.show{opacity:1;transform:none}
+.scrollup{position:fixed;right:1rem;bottom:1rem;background:var(--first-color);color:#fff;width:2.6rem;height:2.6rem;border-radius:.6rem;display:grid;place-items:center;font-size:1.2rem;opacity:0;pointer-events:none;transition:.3s;z-index:90;border:0;cursor:pointer}
+.scrollup.show{opacity:1;pointer-events:auto}
+
+/* =============== RESPONSIVE =============== */
+@media (max-width:960px){.filters{grid-template-columns:1fr 1fr 1fr}}
+@media (max-width:680px){
+  :root{--header-h:3.5rem}
+  .hero{background-attachment:scroll}
+  .filters{grid-template-columns:1fr 1fr;padding:1.1rem}
+  .field.search{grid-column:1/-1}.reset-btn{grid-column:1/-1}
+  .facts{grid-template-columns:1fr 1fr}
+  .nav__menu{position:fixed;inset:0 0 0 30%;background:var(--container-color);flex-direction:column;justify-content:center;gap:2rem;transform:translateX(100%);transition:transform .35s;box-shadow:-8px 0 30px rgba(0,0,0,.2)}
+  .nav__menu.open{transform:translateX(0)}
+  .nav__menu .nav__link{color:var(--title-color)}
+  .nav__toggle,.nav__close{display:block}
+  .nav__close{position:absolute;top:1rem;right:1.2rem}
+  .theme-btn{color:var(--title-color)!important}
+}
+@media (max-width:430px){.filters{grid-template-columns:1fr}.field.search,.reset-btn{grid-column:auto}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header" id="header">
+  <nav class="nav container">
+    <a href="#" class="nav__logo">Maldives <span>Finder</span></a>
+    <div class="nav__menu" id="navMenu">
+      <button class="nav__close" id="navClose" aria-label="닫기">✕</button>
+      <a href="#home" class="nav__link">홈</a>
+      <a href="#finder" class="nav__link">섬 찾기</a>
+      <a href="#guide" class="nav__link">가이드</a>
+      <a href="#about" class="nav__link">소개</a>
+    </div>
+    <div style="display:flex;align-items:center;gap:1rem">
+      <button class="theme-btn" id="themeBtn" aria-label="테마 전환"></button>
+      <button class="nav__toggle" id="navToggle" aria-label="메뉴">☰</button>
+    </div>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container hero__data">
+    <span class="hero__tag">Find Your Maldives</span>
+    <h1 class="hero__title">수많은 섬 중에서<br><b>딱 맞는 섬</b>을 찾아드려요</h1>
+    <p class="hero__desc">예산·등급·교통편·스노클링·여행 테마를 고르면, 조건에 맞는 몰디브 리조트 섬을 바로 추려서 보여 줍니다. 카드를 누르면 상세 정보도 확인할 수 있어요.</p>
+    <button class="hero__btn" onclick="document.getElementById('finder').scrollIntoView()">섬 찾기 시작하기 →</button>
+    <div class="hero__stats">
+      <div class="hero__stat"><b id="statCount">24</b><span>수록 리조트</span></div>
+      <div class="hero__stat"><b>4–7★</b><span>등급 범위</span></div>
+      <div class="hero__stat"><b>A·B·C</b><span>스노클링 등급</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FINDER -->
+<section class="section finder" id="finder">
+  <div class="container">
+    <h2 class="section__title reveal">조건으로 섬 찾기</h2>
+    <p class="section__sub reveal">원하는 조건을 선택하세요. 결과는 즉시 갱신되고, 카드를 누르면 자세히 볼 수 있습니다.</p>
+
+    <div class="filters reveal">
+      <div class="field search"><label>검색</label><input type="text" id="fSearch" placeholder="섬 이름 검색…" /></div>
+      <div class="field"><label>별점</label>
+        <select id="fStar"><option value="">전체</option><option value="4">4성</option><option value="5">5성</option><option value="6">6성</option><option value="7">7성</option></select></div>
+      <div class="field"><label>예산</label>
+        <select id="fBudget"><option value="">전체</option><option value="budget">보급형</option><option value="mid">중급</option><option value="high">고급</option><option value="luxury">럭셔리</option></select></div>
+      <div class="field"><label>교통편</label>
+        <select id="fTransport"><option value="">전체</option><option value="speedboat">스피드보트</option><option value="seaplane">수상비행기</option><option value="domestic">국내선+보트</option></select></div>
+      <div class="field"><label>스노클링</label>
+        <select id="fSnorkel"><option value="">전체</option><option value="A">A급</option><option value="B">B급</option><option value="C">C급</option></select></div>
+      <div class="field"><label>테마</label>
+        <select id="fTheme"><option value="">전체</option><option value="honeymoon">신혼</option><option value="family">가족</option><option value="snorkeling">스노클링</option><option value="allinclusive">올인클루시브</option><option value="privatepool">프라이빗 풀</option><option value="waterslide">워터슬라이드</option></select></div>
+      <button class="reset-btn" id="resetBtn">초기화</button>
+    </div>
+
+    <div class="result-bar">
+      <div class="result-count"><b id="count">24</b> 개의 섬이 조건에 맞습니다</div>
+      <div class="field" style="min-width:170px">
+        <select id="fSort"><option value="rec">추천순</option><option value="priceAsc">가격 낮은순</option><option value="priceDesc">가격 높은순</option><option value="starDesc">별점 높은순</option></select>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <div class="no-result" id="noResult"><span class="emoji">🔍</span>조건에 맞는 섬이 없습니다. 필터를 조금 풀어 보세요.</div>
+  </div>
+</section>
+
+<!-- GUIDE -->
+<section class="section guide" id="guide">
+  <div class="container">
+    <h2 class="section__title reveal">선택 가이드</h2>
+    <p class="section__sub reveal">처음이라면 이 기준만 알아도 충분합니다.</p>
+    <div class="guide__grid">
+      <div class="guide__card reveal"><div class="ico">✈️</div><h3>교통편</h3><p>섬까지 가는 방법에 따라 비용과 시간이 달라집니다.</p>
+        <ul><li><b>스피드보트</b> · 가깝고 저렴, 야간 도착 OK</li><li><b>수상비행기</b> · 경관 최고, 주간만 운항</li><li><b>국내선+보트</b> · 먼 섬, 환승 필요</li></ul></div>
+      <div class="guide__card reveal"><div class="ico">🤿</div><h3>스노클링 등급</h3><p>섬 바로 앞 하우스리프의 수준입니다.</p>
+        <ul><li><b>A급</b> · 최상, 바다거북·산호 풍부</li><li><b>B급</b> · 양호, 무난하게 즐길 만함</li><li><b>C급</b> · 보통, 배 타고 이동 권장</li></ul></div>
+      <div class="guide__card reveal"><div class="ico">💰</div><h3>예산대</h3><p>1박 기준 대략적인 가격대입니다(참고용).</p>
+        <ul><li><b>보급형</b> · ~$300</li><li><b>중급</b> · $300–600</li><li><b>고급</b> · $600–1200</li><li><b>럭셔리</b> · $1200~</li></ul></div>
+      <div class="guide__card reveal"><div class="ico">🎯</div><h3>여행 테마</h3><p>누구와, 어떤 스타일로 가는지에 맞춰 고르세요.</p>
+        <ul><li><b>신혼·프라이빗 풀</b> · 조용한 럭셔리</li><li><b>가족·워터슬라이드</b> · 키즈 친화</li><li><b>올인클루시브</b> · 식사·음료 포함</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer" id="about">
+  <div class="container">
+    <h3>Maldives Island Finder</h3>
+    <p>수많은 몰디브 리조트 섬을 예산·등급·교통편·스노클링·테마 조건으로 빠르게 좁혀 주는 순수 프론트엔드 웹 도구입니다. 서버·데이터베이스 없이 브라우저에서 바로 동작합니다.</p>
+    <p class="footer__note">※ 본 페이지는 웹 프로그래밍 수업 과제용으로 제작되었습니다. 수록된 리조트는 실제 존재하지만, 가격·등급 등은 학습용 참고 데이터이며 실제 예약 정보와 다를 수 있습니다. 이미지 출처: <a href="https://unsplash.com/license" target="_blank" rel="noopener">Unsplash License</a>(무료 사용 가능).</p>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal__box" id="modalBox"></div>
+</div>
+
+<button class="scrollup" id="scrollup" aria-label="위로">↑</button>
+
+<script>
+const U = id => `https://images.unsplash.com/photo-${id}?w=900&q=70&auto=format&fit=crop`;
+const UBig = id => `https://images.unsplash.com/photo-${id}?w=1200&q=72&auto=format&fit=crop`;
+
+/* 실제 리조트 · 고유 이미지 · 가격은 참고용(USD/1박) */
+const ISLANDS = [
+  {name:"Soneva Jani", atoll:"Noonu Atoll", star:7, budget:"luxury", price:3500, transport:"seaplane", snorkel:"A", themes:["honeymoon","privatepool","waterslide"], img:"1753939223042-872934ffda15", desc:"개폐식 지붕과 워터슬라이드로 유명한 최상급 럭셔리 리조트.", long:"개폐식 지붕 빌라에서 별을 보고, 물 위 워터슬라이드로 라군에 바로 뛰어들 수 있는 곳입니다."},
+  {name:"Soneva Fushi", atoll:"Baa Atoll", star:7, budget:"luxury", price:2800, transport:"seaplane", snorkel:"A", themes:["family","privatepool","snorkeling"], img:"1573843981267-be1999ff37cd", desc:"유네스코 생물권보전지역의 친환경 럭셔리 아일랜드.", long:"맨발로 모래를 밟는 '노 뉴스, 노 슈즈' 콘셉트의 친환경 럭셔리로, 자체 천문대와 야외 영화관까지 갖췄습니다."},
+  {name:"Gili Lankanfushi", atoll:"North Malé Atoll", star:6, budget:"luxury", price:2200, transport:"speedboat", snorkel:"A", themes:["honeymoon","privatepool","snorkeling"], img:"1590523277543-a94d2e4eb00b", desc:"'맨발의 럭셔리', 신혼여행 성지로 꼽히는 수상빌라 리조트.", long:"전 객실이 수상빌라이며, 넓은 데크와 전담 집사 서비스로 프라이빗한 휴식을 즐길 수 있습니다."},
+  {name:"Conrad Rangali Island", atoll:"South Ari Atoll", star:6, budget:"luxury", price:1800, transport:"seaplane", snorkel:"A", themes:["honeymoon","family"], img:"1698726654908-834d3a5330d8", desc:"세계 최초의 해저 레스토랑으로 유명한 두 개의 섬.", long:"두 개의 섬을 다리로 연결한 구조이며, 바닷속에 자리한 'Ithaa' 레스토랑이 시그니처입니다."},
+  {name:"Cheval Blanc Randheli", atoll:"Noonu Atoll", star:7, budget:"luxury", price:3000, transport:"seaplane", snorkel:"B", themes:["honeymoon","privatepool"], img:"1602002418679-43121356bf41", desc:"LVMH가 운영하는 프렌치 시크 감성의 초호화 리조트.", long:"넉넉한 객실 면적과 세련된 인테리어, 수준 높은 다이닝으로 조용한 럭셔리를 선호하는 커플에게 어울립니다."},
+  {name:"Waldorf Astoria Ithaafushi", atoll:"South Malé Atoll", star:6, budget:"luxury", price:2400, transport:"speedboat", snorkel:"B", themes:["honeymoon","privatepool","family"], img:"1514282401047-d79a71a590e8", desc:"스피드보트로 접근하는 대형 럭셔리, 다양한 다이닝.", long:"공항에서 스피드보트로 접근 가능하면서도 20여 개의 레스토랑·바를 갖춘 대형 럭셔리 리조트입니다."},
+  {name:"Velaa Private Island", atoll:"Noonu Atoll", star:7, budget:"luxury", price:3200, transport:"seaplane", snorkel:"A", themes:["honeymoon","privatepool"], img:"1675154092378-1ca4978ec6a5", desc:"프라이버시에 집중한 초호화 프라이빗 아일랜드.", long:"객실 수가 적어 프라이버시가 뛰어나며, 와인 셀러와 스파 등 시설 수준이 최상급입니다."},
+  {name:"Anantara Kihavah", atoll:"Baa Atoll", star:6, budget:"luxury", price:1900, transport:"seaplane", snorkel:"A", themes:["honeymoon","snorkeling","privatepool"], img:"1544550581-5f7ceaf7f992", desc:"수중 레스토랑과 천문대를 갖춘 바아 환초의 보석.", long:"수중 레스토랑 'SEA'와 천문대를 함께 운영하며, 집 앞 하우스리프의 산호 상태가 매우 좋습니다."},
+  {name:"Milaidhoo Maldives", atoll:"Baa Atoll", star:6, budget:"luxury", price:1600, transport:"seaplane", snorkel:"A", themes:["honeymoon","snorkeling"], img:"1713530614621-2bdaab8da2ee", desc:"올빌라 부티크 리조트, 하니문에 최적화된 분위기.", long:"50실 규모의 올빌라 부티크 리조트로, 차분하고 사적인 허니문 분위기가 강점입니다."},
+  {name:"Baros Maldives", atoll:"North Malé Atoll", star:5, budget:"high", price:900, transport:"speedboat", snorkel:"A", themes:["honeymoon","snorkeling"], img:"1594609878939-6c0e56bef49b", desc:"성인 위주의 차분한 분위기와 뛰어난 하우스리프.", long:"성인 위주의 조용한 분위기와 섬을 둘러싼 우수한 하우스리프로 스노클링과 휴식을 동시에 즐길 수 있습니다."},
+  {name:"Hurawalhi Island", atoll:"Lhaviyani Atoll", star:5, budget:"high", price:1100, transport:"seaplane", snorkel:"A", themes:["honeymoon","allinclusive"], img:"1561571994-3c61c554181a", desc:"성인 전용, 세계 최대 글라스 수중 레스토랑 5.8.", long:"성인 전용 리조트이며, 세계 최대 규모의 글라스 수중 레스토랑 '5.8 Undersea'로 유명합니다."},
+  {name:"Kandolhu Maldives", atoll:"North Ari Atoll", star:5, budget:"high", price:1000, transport:"speedboat", snorkel:"A", themes:["snorkeling","allinclusive"], img:"1551918120-9739cb430c6d", desc:"작지만 알찬 섬, 최상급 하우스리프와 프리미엄 올인클루시브.", long:"섬은 작지만 사방이 최상급 하우스리프로 둘러싸여 있고, 프리미엄 올인클루시브 구성이 알찹니다."},
+  {name:"Vakkaru Maldives", atoll:"Baa Atoll", star:5, budget:"high", price:850, transport:"seaplane", snorkel:"A", themes:["family","snorkeling"], img:"1730944524570-44f1c584fd54", desc:"가족 친화적이면서도 럭셔리한 바아 환초 리조트.", long:"가족 단위에 맞춘 시설과 럭셔리한 분위기를 함께 갖춘 바아 환초의 리조트입니다."},
+  {name:"Atmosphere Kanifushi", atoll:"Lhaviyani Atoll", star:5, budget:"high", price:700, transport:"seaplane", snorkel:"B", themes:["family","allinclusive"], img:"1547528114-f4daa226e256", desc:"프리미엄 올인클루시브 'Platinum Plan'으로 유명.", long:"주류까지 폭넓게 포함하는 'Platinum Plan' 올인클루시브로 추가 비용 부담이 적습니다."},
+  {name:"Emerald Maldives", atoll:"Raa Atoll", star:5, budget:"high", price:750, transport:"seaplane", snorkel:"A", themes:["family","allinclusive","waterslide"], img:"1512100356356-de1b84283e18", desc:"워터슬라이드와 키즈클럽을 갖춘 가족형 올인클루시브.", long:"워터슬라이드·키즈클럽 등 가족 친화 시설과 올인클루시브를 결합한 합리적 럭셔리입니다."},
+  {name:"OBLU Select Lobigili", atoll:"North Malé Atoll", star:5, budget:"high", price:650, transport:"speedboat", snorkel:"B", themes:["honeymoon","allinclusive"], img:"1605216744749-bde9b1747628", desc:"성인 전용, 스피드보트로 가까운 올인클루시브 리조트.", long:"성인 전용·스피드보트 접근으로 이동이 편하며, 올인클루시브로 부담 없이 즐길 수 있습니다."},
+  {name:"Centara Ras Fushi", atoll:"North Malé Atoll", star:4, budget:"mid", price:420, transport:"speedboat", snorkel:"B", themes:["allinclusive","honeymoon"], img:"1544473243-618f55d06792", desc:"성인 위주, 공항에서 가까운 합리적 올인클루시브.", long:"공항에서 가까운 성인 위주 리조트로, 가성비 좋은 올인클루시브가 강점입니다."},
+  {name:"Vilamendhoo Island", atoll:"South Ari Atoll", star:4, budget:"mid", price:380, transport:"speedboat", snorkel:"A", themes:["snorkeling","allinclusive","family"], img:"1576158831003-d41033ec31fd", desc:"고래상어로 유명한 아리 환초, 가성비 스노클링 천국.", long:"고래상어·만타가오리로 유명한 남아리 환초에 위치해, 합리적 가격에 뛰어난 스노클링을 즐길 수 있습니다."},
+  {name:"Meeru Island Resort", atoll:"North Malé Atoll", star:4, budget:"mid", price:350, transport:"speedboat", snorkel:"B", themes:["family","allinclusive"], img:"1682308999971-208126ba75ec", desc:"넓은 섬과 다양한 액티비티로 가족 여행에 인기.", long:"섬이 넓고 액티비티가 다양해 가족·단체 여행에 적합한 대표적인 가성비 리조트입니다."},
+  {name:"Kuredu Island Resort", atoll:"Lhaviyani Atoll", star:4, budget:"mid", price:330, transport:"domestic", snorkel:"B", themes:["family","allinclusive"], img:"1578922746465-3a80a228f223", desc:"골프장까지 갖춘 초대형 리조트, 다이빙 명소.", long:"골프장·다이브센터까지 갖춘 초대형 리조트로, 다이버와 가족 모두에게 인기가 많습니다."},
+  {name:"Sun Island Resort", atoll:"South Ari Atoll", star:4, budget:"mid", price:300, transport:"domestic", snorkel:"B", themes:["family","allinclusive"], img:"1620483829312-71b2ec172fd0", desc:"대형 섬, 가족·단체 여행에 적합한 합리적 가격.", long:"대형 섬에 다양한 부대시설을 갖춰, 합리적인 가격으로 가족·단체가 머물기 좋습니다."},
+  {name:"Bandos Maldives", atoll:"North Malé Atoll", star:4, budget:"budget", price:260, transport:"speedboat", snorkel:"C", themes:["family"], img:"1643856555886-76dca68e5322", desc:"공항에서 20분, 짧은 일정에 좋은 접근성.", long:"공항에서 약 20분 거리로 접근성이 뛰어나, 짧은 일정이나 경유 여행에 적합합니다."},
+  {name:"Adaaran Club Rannalhi", atoll:"South Malé Atoll", star:4, budget:"budget", price:240, transport:"speedboat", snorkel:"C", themes:["allinclusive","family"], img:"1650024675203-ebc16b5e998f", desc:"합리적인 가격의 올인클루시브 입문용 리조트.", long:"입문용으로 부담 없는 올인클루시브 리조트로, 처음 몰디브를 찾는 여행객에게 무난합니다."},
+  {name:"Fihalhohi Island", atoll:"South Malé Atoll", star:4, budget:"budget", price:230, transport:"speedboat", snorkel:"B", themes:["family","snorkeling"], img:"1561729765-1acdc0b2ffe7", desc:"조용하고 자연친화적, 좋은 하우스리프의 가성비 섬.", long:"조용하고 자연친화적인 분위기에 하우스리프가 좋아, 가성비로 스노클링을 즐기려는 분께 좋습니다."}
+];
+
+const L = {
+  budget:{budget:"보급형",mid:"중급",high:"고급",luxury:"럭셔리"},
+  transportShort:{speedboat:"🚤 스피드보트",seaplane:"✈️ 수상비행기",domestic:"🛩️ 국내선+보트"},
+  transportFact:{speedboat:"스피드보트",seaplane:"수상비행기",domestic:"국내선+보트"},
+  snorkel:{A:"A · 최상",B:"B · 양호",C:"C · 보통"},
+  theme:{honeymoon:"신혼",family:"가족",snorkeling:"스노클링",allinclusive:"올인클루시브",privatepool:"프라이빗 풀",waterslide:"워터슬라이드"},
+  bestFor:{honeymoon:"신혼부부·커플",family:"아이 동반 가족",snorkeling:"스노클링 애호가",allinclusive:"추가 비용 없이 즐기고 싶은 분",privatepool:"프라이버시를 중시하는 분",waterslide:"물놀이를 즐기는 가족"}
+};
+
+function buildHighlights(d){
+  const h=[];
+  if(d.snorkel==='A') h.push("🐠 집 앞 하우스리프가 최상급 — 배 없이도 스노클링 가능");
+  else if(d.snorkel==='B') h.push("🐠 무난한 하우스리프, 가볍게 스노클링하기 좋음");
+  else h.push("🚤 스노클링은 보트 투어로 즐기는 편이 좋음");
+  if(d.transport==='seaplane') h.push("✈️ 수상비행기 이동 — 상공에서 환초 전경을 감상");
+  else if(d.transport==='speedboat') h.push("🚤 스피드보트로 빠르게 도착, 야간 도착도 가능");
+  else h.push("🛩️ 국내선 경유 후 보트로 이동");
+  if(d.themes.includes('privatepool')) h.push("🏊 객실에 프라이빗 풀 보유");
+  if(d.themes.includes('waterslide')) h.push("🛝 워터슬라이드 등 물놀이 액티비티");
+  if(d.themes.includes('allinclusive')) h.push("🍽️ 식사·음료 포함 올인클루시브 운영");
+  if(d.themes.includes('family')) h.push("👨‍👩‍👧 키즈클럽 등 가족 편의시설");
+  if(d.themes.includes('honeymoon') && !d.themes.includes('family')) h.push("💑 커플·허니문에 어울리는 로맨틱한 분위기");
+  return h;
+}
+
+/* 요소 */
+const grid=document.getElementById('grid'), noResult=document.getElementById('noResult'), countEl=document.getElementById('count');
+const F={search:document.getElementById('fSearch'),star:document.getElementById('fStar'),budget:document.getElementById('fBudget'),
+  transport:document.getElementById('fTransport'),snorkel:document.getElementById('fSnorkel'),theme:document.getElementById('fTheme'),sort:document.getElementById('fSort')};
+const byName={}; ISLANDS.forEach(d=>byName[d.name]=d);
+
+function cardHTML(d){
+  const tags=d.themes.map(t=>`<span class="tag">${L.theme[t]}</span>`).join('');
+  return `<article class="card" data-name="${d.name}">
+    <div class="card__img">
+      <img src="images/${d.img}.jpg" alt="${d.name}" loading="lazy" data-remote="${U(d.img)}" onerror="if(this.dataset.remote){this.src=this.dataset.remote;delete this.dataset.remote;}else{this.style.display='none';}">
+      <span class="badge-star">★ ${d.star}</span>
+      <span class="badge-snorkel snk-${d.snorkel}" title="스노클링 ${d.snorkel}급">${d.snorkel}</span>
+      <span class="badge-price">$${d.price.toLocaleString()} <small>/박~</small></span>
+    </div>
+    <div class="card__body">
+      <h3 class="card__name">${d.name}</h3>
+      <p class="card__atoll">📍 ${d.atoll}</p>
+      <p class="card__desc">${d.desc}</p>
+      <div class="tags">${tags}</div>
+      <div class="card__more"><span>${L.transportShort[d.transport]} · 💎 ${L.budget[d.budget]}</span><span class="detail">자세히 →</span></div>
+    </div>
+  </article>`;
+}
+
+function render(){
+  const kw=F.search.value.trim().toLowerCase();
+  let list=ISLANDS.filter(d=>{
+    if(kw && !d.name.toLowerCase().includes(kw)) return false;
+    if(F.star.value && d.star!=F.star.value) return false;
+    if(F.budget.value && d.budget!==F.budget.value) return false;
+    if(F.transport.value && d.transport!==F.transport.value) return false;
+    if(F.snorkel.value && d.snorkel!==F.snorkel.value) return false;
+    if(F.theme.value && !d.themes.includes(F.theme.value)) return false;
+    return true;
+  });
+  const s=F.sort.value;
+  if(s==="priceAsc") list.sort((a,b)=>a.price-b.price);
+  else if(s==="priceDesc") list.sort((a,b)=>b.price-a.price);
+  else if(s==="starDesc") list.sort((a,b)=>b.star-a.star||b.price-a.price);
+  countEl.textContent=list.length;
+  grid.innerHTML=list.map(cardHTML).join('');
+  noResult.classList.toggle('show',list.length===0);
+}
+
+Object.values(F).forEach(el=>{el.addEventListener('input',render);el.addEventListener('change',render);});
+document.getElementById('resetBtn').addEventListener('click',()=>{Object.values(F).forEach(el=>{if(el!==F.sort)el.value='';});F.sort.value="rec";render();});
+document.getElementById('statCount').textContent=ISLANDS.length;
+render();
+
+/* =============== MODAL =============== */
+const modal=document.getElementById('modal'), modalBox=document.getElementById('modalBox');
+function openModal(name){
+  const d=byName[name]; if(!d) return;
+  const tags=d.themes.map(t=>`<span class="tag">${L.theme[t]}</span>`).join('');
+  const hl=buildHighlights(d).map(x=>`<li><span>${x}</span></li>`).join('');
+  const best=[...new Set(d.themes.map(t=>L.bestFor[t]).filter(Boolean))].join(', ');
+  modalBox.innerHTML=`
+    <div class="modal__img">
+      <button class="modal__close" id="modalClose" aria-label="닫기">✕</button>
+      <img src="images/${d.img}.jpg" alt="${d.name}" data-remote="${UBig(d.img)}" onerror="if(this.dataset.remote){this.src=this.dataset.remote;delete this.dataset.remote;}else{this.style.display='none';}">
+      <div class="modal__titlewrap">
+        <div class="modal__name">${d.name}</div>
+        <div class="modal__atoll">📍 ${d.atoll} · ★ ${d.star}</div>
+      </div>
+    </div>
+    <div class="modal__body">
+      <div class="facts">
+        <div class="fact"><span class="k">별점</span><span class="v">${d.star}성</span></div>
+        <div class="fact"><span class="k">예산</span><span class="v">${L.budget[d.budget]}</span></div>
+        <div class="fact"><span class="k">교통편</span><span class="v">${L.transportFact[d.transport]}</span></div>
+        <div class="fact"><span class="k">스노클링</span><span class="v">${L.snorkel[d.snorkel]}</span></div>
+      </div>
+      <p class="modal__lead">${d.long}</p>
+      <h4>추천 포인트</h4>
+      <ul class="hl-list">${hl}</ul>
+      <h4>이런 분께 추천</h4>
+      <div class="bestfor">${best||'다양한 여행객'}</div>
+      <h4>가격</h4>
+      <p class="modal__lead" style="margin:0">1박 약 <b>$${d.price.toLocaleString()}</b>부터 (참고용)</p>
+      <div class="tags modal__tags">${tags}</div>
+    </div>`;
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('modalClose').addEventListener('click',closeModal);
+}
+function closeModal(){modal.classList.remove('open');document.body.style.overflow='';}
+grid.addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openModal(c.dataset.name);});
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+/* =============== HEADER / NAV / THEME / SCROLL =============== */
+const header=document.getElementById('header'), scrollup=document.getElementById('scrollup');
+window.addEventListener('scroll',()=>{header.classList.toggle('scrolled',window.scrollY>50);scrollup.classList.toggle('show',window.scrollY>500);});
+scrollup.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+const navMenu=document.getElementById('navMenu');
+document.getElementById('navToggle').addEventListener('click',()=>navMenu.classList.add('open'));
+document.getElementById('navClose').addEventListener('click',()=>navMenu.classList.remove('open'));
+navMenu.querySelectorAll('.nav__link').forEach(a=>a.addEventListener('click',()=>navMenu.classList.remove('open')));
+const themeBtn=document.getElementById('themeBtn');
+const MOON='<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#2f6fb3" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#cfe3f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>';
+themeBtn.innerHTML=MOON;
+themeBtn.addEventListener('click',()=>{const dark=document.body.classList.toggle('dark');themeBtn.innerHTML=dark?SUN:MOON;});
+
+/* =============== REVEAL =============== */
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('show');io.unobserve(e.target);}});},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* =============== HERO 배경: 로컬 → 온라인 → 그라데이션 =============== */
+(function(){
+  const hero=document.querySelector('.hero');
+  const grad="linear-gradient(180deg,hsla(210,55%,12%,.42) 0%,hsla(208,62%,7%,.86) 100%)";
+  const local="images/hero.jpg";
+  const remote="https://images.unsplash.com/photo-1694786001018-b43efc0a7983?w=1600&q=70&auto=format&fit=crop";
+  const set=u=>{hero.style.backgroundImage=grad+",url('"+u+"')";};
+  const a=new Image();
+  a.onload=()=>set(local);
+  a.onerror=()=>{const b=new Image();b.onload=()=>set(remote);b.onerror=()=>{};b.src=remote;};
+  a.src=local;
+})();
+</script>
+</body>
+</html>
